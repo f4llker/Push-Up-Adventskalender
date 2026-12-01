@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>🎄 Push-Up Adventskalender • 500er Challenge</title>
+
+  <!-- PWA & Homescreen Meta-Tags für iOS & Android -->
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Push-Up 500" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <!-- Inline SVG Favicon & Apple Touch Icon (100% offline-fähig) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1120'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%2310b981' stroke-width='2.5' stroke-opacity='0.6'/%3E%3Cpath d='M32 10 L46 30 H38 L49 46 H15 L26 30 H18 Z' fill='%2310b981'/%3E%3Crect x='29' y='46' width='6' height='8' rx='2' fill='%23f59e0b'/%3E%3Ccircle cx='32' cy='10' r='3.5' fill='%23f59e0b'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b1120'/%3E%3Cpath d='M90 28 L130 84 H108 L138 130 H42 L72 84 H50 Z' fill='%2310b981'/%3E%3Crect x='82' y='130' width='16' height='22' rx='5' fill='%23f59e0b'/%3E%3Ccircle cx='90' cy='28' r='10' fill='%23f59e0b'/%3E%3C/svg%3E" />
+
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & BASIS-STYLES (Kein CDN, komplett offline-fähig)
+       ========================================================================= */
+    :root {
+      --bg-deep: #0b1120;
+      --bg-surface: #111827;
+      --card-glass: rgba(17, 24, 39, 0.78);
+      --card-glass-hover: rgba(30, 41, 59, 0.88);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --emerald-border: rgba(16, 185, 129, 0.48);
+
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.16);
+      --gold-border: rgba(245, 158, 11, 0.55);
+
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --red-border: rgba(239, 68, 68, 0.4);
+
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
+
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+      line-height: 1.45;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(16, 185, 129, 0.12), transparent 42%),
+        radial-gradient(circle at 85% 8%, rgba(245, 158, 11, 0.10), transparent 38%),
+        radial-gradient(circle at 50% 100%, rgba(239, 68, 68, 0.06), transparent 45%);
+      background-attachment: fixed;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================================
+       2. DEZENTER CSS-SCHNEEFALL (pointer-events: none, abschaltbar)
+       ========================================================================= */
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      transition: opacity 0.4s ease;
+    }
+
+    body.snow-off .snow-layer {
+      opacity: 0;
+      display: none;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -12px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.65);
+      filter: blur(0.4px);
+      animation: snowfall linear infinite;
+    }
+
+    @keyframes snowfall {
+      0% {
+        transform: translate3d(0, -10px, 0);
+      }
+      50% {
+        transform: translate3d(14px, 50vh, 0);
+      }
+      100% {
+        transform: translate3d(-10px, 104vh, 0);
+      }
+    }
+
+    /* Konfetti-Canvas für Meilensteine (pointer-events: none) */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    /* =========================================================================
+       3. LAYOUT & HEADER
+       ========================================================================= */
+    .app-container {
+      position: relative;
+      z-index: 1;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: max(1.2rem, env(safe-area-inset-top)) 1rem max(2.2rem, env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 640px) {
+      .app-container {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+      }
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    @media (min-width: 640px) {
+      .brand-title {
+        font-size: 1.6rem;
+      }
+    }
+
+    .brand-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: var(--card-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      background: var(--card-glass-hover);
+      color: var(--text-main);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* =========================================================================
+       4. OVERVIEW / DASHBOARD (Gesamtzähler + % oben, 2 KPI-Karten darunter)
+       ========================================================================= */
+    .dashboard {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .glass-card {
+      background: var(--card-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    .overview-main {
+      padding: 1.25rem 1.35rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .overview-main::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--emerald), var(--gold), var(--red));
+      opacity: 0.75;
+    }
+
+    .overview-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.85rem;
+    }
+
+    .overview-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .total-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .total-number {
+      font-size: 2.35rem;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+    }
+
+    @media (min-width: 640px) {
+      .total-number {
+        font-size: 2.85rem;
+      }
+    }
+
+    .total-goal {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-dim);
+    }
+
+    .overview-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.35rem;
+    }
+
+    .percent-pill {
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    .percent-pill.is-bonus {
+      color: var(--gold);
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+    }
+
+    .bonus-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .bonus-badge.hidden {
+      display: none;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #059669, var(--emerald), #34d399);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .progress-fill.is-complete {
+      background: linear-gradient(90deg, var(--emerald), #84cc16, var(--gold));
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+    }
+
+    /* 2 gleich große KPI-Karten (50% / 50%) ohne Abschneiden */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .kpi-card {
+      padding: 0.95rem 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.55rem;
+    }
+
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      width: 100%;
+    }
+
+    .kpi-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .kpi-icon.days {
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .kpi-icon.streak {
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+    }
+
+    .kpi-title {
+      font-size: clamp(0.75rem, 2.8vw, 0.86rem);
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--text-muted);
+      white-space: normal;
+      overflow: visible;
+      word-break: break-word;
+    }
+
+    .kpi-value {
+      font-size: clamp(1.25rem, 4.5vw, 1.55rem);
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--text-main);
+      white-space: normal;
+      overflow: visible;
+    }
+
+    .kpi-value span.sub {
+      font-size: clamp(0.82rem, 2.8vw, 0.95rem);
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       5. LEGENDE & 24-TAGE-GRID
+       ========================================================================= */
+    .grid-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      padding: 0 0.15rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .dot.today { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+    .dot.done { background: var(--emerald); }
+    .dot.bonus { background: linear-gradient(135deg, var(--emerald), var(--gold)); }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    @media (min-width: 520px) {
+      .calendar-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.75rem;
+      }
+    }
+
+    @media (min-width: 820px) {
+      .calendar-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 0.8rem;
+      }
+    }
+
+    .day-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 102px;
+      padding: 0.8rem;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      background: var(--card-glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      font-family: inherit;
+    }
+
+    .day-tile:hover {
+      background: var(--card-glass-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .day-tile:active {
+      transform: scale(0.96);
+    }
+
+    /* Status: Heute */
+    .day-tile.is-today {
+      border-color: var(--gold-border);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25), 0 8px 22px rgba(245, 158, 11, 0.16);
+    }
+
+    /* Status: Teilweise erledigt */
+    .day-tile.is-partial {
+      border-color: rgba(56, 189, 248, 0.35);
+      background: linear-gradient(155deg, rgba(56, 189, 248, 0.10), rgba(17, 24, 39, 0.86));
+    }
+
+    /* Status: Erledigt */
+    .day-tile.is-done {
+      background: linear-gradient(155deg, rgba(16, 185, 129, 0.20), rgba(17, 24, 39, 0.86));
+      border-color: var(--emerald-border);
+    }
+
+    /* Status: Bonus */
+    .day-tile.is-bonus {
+      background: linear-gradient(155deg, rgba(16, 185, 129, 0.20), rgba(245, 158, 11, 0.16));
+      border-color: var(--gold-border);
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.14);
+    }
+
+    .tile-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.25rem;
+      width: 100%;
+    }
+
+    .tile-day {
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.1;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .tile-special-icon {
+      font-size: 0.95rem;
+    }
+
+    .tile-badge {
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.16rem 0.42rem;
+      border-radius: 7px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .tile-badge.today {
+      background: var(--gold);
+      color: #0b1120;
+    }
+
+    .tile-badge.done {
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border-radius: 50%;
+      background: var(--emerald);
+      color: #0b1120;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+    }
+
+    .tile-badge.bonus {
+      background: var(--gold);
+      color: #0b1120;
+    }
+
+    .tile-bottom {
+      width: 100%;
+      margin-top: 0.65rem;
+    }
+
+    .tile-count {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .tile-count strong {
+      color: var(--text-main);
+    }
+
+    .day-tile.is-done .tile-count strong,
+    .day-tile.is-bonus .tile-count strong {
+      color: #6ee7b7;
+    }
+
+    .tile-special-label {
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: var(--gold);
+      margin-top: 0.1rem;
+      opacity: 0.9;
+    }
+
+    .mini-bar {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      overflow: hidden;
+      margin-top: 0.4rem;
+    }
+
+    .mini-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--sky), var(--emerald));
+    }
+
+    .app-footer {
+      margin-top: 1.8rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    /* =========================================================================
+       6. MODALS (display: none wenn geschlossen -> blockiert keine Klicks!)
+       ========================================================================= */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 7, 18, 0.76);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 1rem;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 440px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #111827;
+      border: 1px solid var(--border-strong);
+      border-bottom: none;
+      border-radius: 26px 26px 0 0;
+      padding: 1.15rem 1.25rem max(1.35rem, env(safe-area-inset-bottom));
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      animation: sheetIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (min-width: 640px) {
+      .modal-sheet {
+        border-bottom: 1px solid var(--border-strong);
+        border-radius: 22px;
+        padding: 1.4rem;
+      }
+    }
+
+    @keyframes sheetIn {
+      from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.3);
+      margin: 0 auto 0.9rem;
+    }
+
+    @media (min-width: 640px) {
+      .sheet-handle {
+        display: none;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .modal-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .close-btn:hover {
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--text-main);
+    }
+
+    /* Zähler-Box im Tracking-Modal */
+    .counter-box {
+      background: rgba(11, 17, 32, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    .counter-big {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .counter-num {
+      font-size: 2.65rem;
+      font-weight: 900;
+      line-height: 1;
+      color: #ffffff;
+    }
+
+    .counter-target {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-dim);
+    }
+
+    .counter-status {
+      margin-top: 0.45rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .counter-status.is-done { color: var(--emerald); }
+    .counter-status.is-bonus { color: var(--gold); }
+
+    .modal-bar-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(30, 41, 59, 0.9);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.75rem;
+    }
+
+    .modal-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--emerald);
+      transition: width 0.25s ease;
+    }
+
+    /* Schnell-Buttons */
+    .quick-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.5rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .q-btn {
+      padding: 0.8rem 0.25rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .q-btn:active { transform: scale(0.93); }
+    .q-btn.minus { color: #cbd5e1; }
+    .q-btn.minus:hover { background: rgba(30, 41, 59, 0.95); }
+
+    .q-btn.plus {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: #6ee7b7;
+    }
+    .q-btn.plus:hover { background: rgba(16, 185, 129, 0.26); }
+
+    .q-btn.plus-big {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+      color: #fcd34d;
+    }
+    .q-btn.plus-big:hover { background: rgba(245, 158, 11, 0.26); }
+
+    /* Direkte Zahleneingabe */
+    .direct-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+
+    .direct-row label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .num-input {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: rgba(11, 17, 32, 0.9);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .num-input:focus {
+      border-color: var(--emerald);
+    }
+
+    /* Action-Buttons im Modal */
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--emerald);
+      color: #052e16;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-primary.is-bonus-action {
+      background: var(--gold);
+      color: #1c1917;
+    }
+
+    .btn-secondary-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.55rem;
+    }
+
+    .btn-ghost {
+      width: 100%;
+      padding: 0.72rem 0.85rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.75);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--text-main);
+    }
+
+    .btn-ghost.danger:hover {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      color: #fca5a5;
+    }
+
+    /* =========================================================================
+       7. EINSTELLUNGEN-MODAL ELEMENTE
+       ========================================================================= */
+    .settings-block {
+      background: rgba(11, 17, 32, 0.8);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 0.95rem 1rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .settings-block h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.3rem;
+    }
+
+    .settings-block p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: rgba(51, 65, 85, 0.9);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .toggle-slider::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.2s ease;
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+      background: var(--emerald);
+    }
+
+    .toggle-switch input:checked + .toggle-slider::before {
+      transform: translateX(20px);
+    }
+
+    .file-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 0.75rem;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-strong);
+      background: rgba(17, 24, 39, 0.8);
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .file-btn:hover {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .file-btn input {
+      display: none;
+    }
+
+    .confirm-box {
+      display: none;
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      border-radius: var(--radius-lg);
+      padding: 0.95rem;
+      margin-top: 0.6rem;
+    }
+
+    .confirm-box.is-visible {
+      display: block;
+    }
+
+    .confirm-box p {
+      font-size: 0.8rem;
+      color: #fecaca;
+      margin-bottom: 0.75rem;
+    }
+
+    .btn-danger-solid {
+      width: 100%;
+      padding: 0.7rem;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--red);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Toast-Benachrichtigung */
+    .toast {
+      position: fixed;
+      bottom: max(1.25rem, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 80;
+      background: #1e293b;
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.65rem 1.15rem;
+      border-radius: 999px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      white-space: nowrap;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Dezenter CSS-Schneefall (abschaltbar) -->
+  <div id="snow-layer" class="snow-layer" aria-hidden="true"></div>
+
+  <!-- Leichtgewichtiges Konfetti-Canvas für Meilensteine -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- HAUPT-APP -->
+  <div class="app-container">
+
+    <!-- HEADER -->
+    <header class="app-header">
+      <div>
+        <h1 class="brand-title">🎄 Push-Up Adventskalender</h1>
+        <p class="brand-sub">24 Tage · 500 Ziel 💪</p>
+      </div>
+      <button id="btn-open-settings" class="icon-btn" type="button" aria-label="Einstellungen &amp; Backup öffnen" title="Einstellungen &amp; Backup">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <!-- OVERVIEW / DASHBOARD -->
+    <section class="dashboard" aria-label="Fortschrittsübersicht">
+      <!-- 1. Große Gesamtzähler-Karte über die volle Breite -->
+      <div class="glass-card overview-main">
+        <div class="overview-top">
+          <div>
+            <div class="overview-label" id="overview-label">💪 Gesamtfortschritt</div>
+            <div class="total-row">
+              <span id="stat-total" class="total-number tabular">0</span>
+              <span class="total-goal tabular">/ 500 Push-Ups</span>
+            </div>
+          </div>
+
+          <div class="overview-right">
+            <div id="stat-percent" class="percent-pill tabular">0%</div>
+            <div id="stat-bonus-badge" class="bonus-badge hidden tabular">⭐ +0 Bonus</div>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div id="dash-progress-bar" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- 2. Zwei gleich große KPI-Karten nebeneinander (50% / 50%) -->
+      <div class="kpi-grid">
+        <div class="glass-card kpi-card">
+          <div class="kpi-head">
+            <div class="kpi-icon days" aria-hidden="true">✅</div>
+            <div class="kpi-title">Abgeschlossene Tage</div>
+          </div>
+          <div class="kpi-value tabular">
+            <span id="stat-days">0</span> <span class="sub">/ 24</span>
+          </div>
+        </div>
+
+        <div class="glass-card kpi-card">
+          <div class="kpi-head">
+            <div class="kpi-icon streak" aria-hidden="true">🔥</div>
+            <div class="kpi-title">Aktueller Streak</div>
+          </div>
+          <div class="kpi-value tabular" id="stat-streak-display">0 Tage</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEGENDE -->
+    <div class="grid-header">
+      <span>Tippe auf ein Türchen zum Eintragen</span>
+      <div class="legend">
+        <span class="legend-item"><span class="dot today"></span>Heute</span>
+        <span class="legend-item"><span class="dot done"></span>Erledigt</span>
+        <span class="legend-item"><span class="dot bonus"></span>Bonus</span>
+      </div>
+    </div>
+
+    <!-- 24-TAGE-GRID -->
+    <main>
+      <div id="calendar-grid" class="calendar-grid"></div>
+    </main>
+
+    <footer class="app-footer">
+      Speichert automatisch lokal im Browser · Backup &amp; Schneefall über das Zahnrad oben rechts
+    </footer>
+  </div>
+
+  <!-- =========================================================================
+       TRACKING-MODAL (display: none wenn geschlossen!)
+       ========================================================================= -->
+  <div id="day-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-day-title">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-day-title" class="modal-title">Tag 1 · Dezember</h2>
+          <p id="modal-day-sub" class="modal-sub">Ziel: 10 Push-Ups</p>
+        </div>
+        <button id="btn-close-day-modal" class="close-btn" type="button" aria-label="Schließen">✕</button>
+      </div>
+
+      <div class="counter-box">
+        <div class="counter-big">
+          <span id="modal-count" class="counter-num tabular">0</span>
+          <span id="modal-target" class="counter-target tabular">/ 10</span>
+        </div>
+        <div id="modal-status-text" class="counter-status">Noch 10 bis zum Ziel</div>
+        <div class="modal-bar-track">
+          <div id="modal-progress-bar" class="modal-bar-fill"></div>
+        </div>
+      </div>
+
+      <!-- Schnell-Buttons (-5, -1, +1, +5, +10) ohne Obergrenze -->
+      <div class="quick-row">
+        <button type="button" class="q-btn minus tabular" data-delta="-5">-5</button>
+        <button type="button" class="q-btn minus tabular" data-delta="-1">-1</button>
+        <button type="button" class="q-btn plus tabular" data-delta="1">+1</button>
+        <button type="button" class="q-btn plus tabular" data-delta="5">+5</button>
+        <button type="button" class="q-btn plus-big tabular" data-delta="10">+10</button>
+      </div>
+
+      <!-- Direkte Zahleneingabe -->
+      <div class="direct-row">
+        <label for="modal-direct-input">Direkte Eingabe:</label>
+        <input id="modal-direct-input" class="num-input tabular" type="number" min="0" inputmode="numeric" value="0" />
+      </div>
+
+      <!-- Aktionen -->
+      <div class="btn-stack">
+        <button id="btn-fill-target" class="btn-primary" type="button">Tagesziel voll (10)</button>
+        <div class="btn-secondary-row">
+          <button id="btn-reset-day" class="btn-ghost danger" type="button">Auf 0 setzen</button>
+          <button id="btn-done-day-modal" class="btn-ghost" type="button">Fertig</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       EINSTELLUNGEN & BACKUP-MODAL
+       ========================================================================= -->
+  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+
+      <div class="modal-header">
+        <div>
+          <h2 id="settings-title" class="modal-title">⚙️ Einstellungen &amp; Backup</h2>
+          <p class="modal-sub">Daten werden automatisch lokal gespeichert (localStorage)</p>
+        </div>
+        <button id="btn-close-settings" class="close-btn" type="button" aria-label="Schließen">✕</button>
+      </div>
+
+      <!-- Schneefall-Toggle -->
+      <div class="settings-block">
+        <div class="toggle-row">
+          <div>
+            <h3>❄️ Schneefall-Effekt</h3>
+            <p style="margin-bottom:0;">Dezenter Schnee im Hintergrund</p>
+          </div>
+          <label class="toggle-switch" aria-label="Schneefall umschalten">
+            <input id="toggle-snow" type="checkbox" checked />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- JSON Export -->
+      <div class="settings-block">
+        <h3>💾 Backup exportieren</h3>
+        <p>Sichere deinen Fortschritt als .json-Datei (z. B. für Google Drive oder einen Gerätewechsel).</p>
+        <button id="btn-export-file" class="btn-primary" type="button">Als .json laden</button>
+      </div>
+
+      <!-- JSON Import -->
+      <div class="settings-block">
+        <h3>📂 Backup importieren</h3>
+        <p>Lade eine gespeicherte .json-Backup-Datei, um deinen Stand wiederherzustellen.</p>
+        <label class="file-btn">
+          Backup (.json) auswählen
+          <input id="input-import-file" type="file" accept=".json,application/json" />
+        </label>
+      </div>
+
+      <!-- Alles zurücksetzen (Inline-Bestätigung, kein confirm()) -->
+      <div class="settings-block" style="margin-bottom:0;">
+        <h3>🗑️ Fortschritt zurücksetzen</h3>
+        <p>Setzt alle 24 Tage unwiderruflich auf 0 zurück.</p>
+        <button id="btn-request-reset-all" class="btn-ghost danger" type="button">Fortschritt zurücksetzen</button>
+
+        <div id="confirm-reset-box" class="confirm-box">
+          <p><strong>Wirklich alle 24 Tage löschen?</strong> Dein aktueller Stand geht verloren, sofern du kein Backup erstellt hast.</p>
+          <div class="btn-secondary-row">
+            <button id="btn-cancel-reset-all" class="btn-ghost" type="button">Abbrechen</button>
+            <button id="btn-confirm-reset-all" class="btn-danger-solid" type="button">Ja, löschen</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. KONFIGURATION: EXAKTE 24 TAGESZIELE (GESAMT = 500)
+      // =========================================================================
+      const DAYS_CONFIG = [
+        { day: 1,  target: 10 },
+        { day: 2,  target: 25 },
+        { day: 3,  target: 5  },
+        { day: 4,  target: 15 },
+        { day: 5,  target: 30 },
+        { day: 6,  target: 10, special: 'Nikolaus', icon: '🎅' },
+        { day: 7,  target: 20 },
+        { day: 8,  target: 10 },
+        { day: 9,  target: 35 },
+        { day: 10, target: 15 },
+        { day: 11, target: 10 },
+        { day: 12, target: 30 },
+        { day: 13, target: 10 },
+        { day: 14, target: 40 },
+        { day: 15, target: 15 },
+        { day: 16, target: 20 },
+        { day: 17, target: 10 },
+        { day: 18, target: 30 },
+        { day: 19, target: 15 },
+        { day: 20, target: 50 },
+        { day: 21, target: 15 },
+        { day: 22, target: 30 },
+        { day: 23, target: 10 },
+        { day: 24, target: 40, special: 'Heiligabend', icon: '🎄' }
+      ];
+
+      const TOTAL_GOAL = 500;
+      const STORAGE_KEY = 'pushup_advent_v1';
+      const LEGACY_STORAGE_KEY = 'pushup_adventskalender_v2';
+      const SETTINGS_KEY = 'pushup_advent_settings_v1';
+
+      // Zentraler App-State: state.days speichert strikt Integer-Werte >= 0
+      const state = {
+        days: {},
+        snow: true
+      };
+
+      let activeDay = null;
+
+      // Hilfsfunktion: Zielwert für Tag d (1..24)
+      function targetForDay(d) {
+        const cfg = DAYS_CONFIG[d - 1];
+        return cfg ? cfg.target : 0;
+      }
+
+      // Hilfsfunktion: Strikt Integer >= 0
+      function sanitizeInt(val) {
+        const parsed = parseInt(val, 10);
+        return Math.max(0, isNaN(parsed) ? 0 : parsed);
+      }
+
+      // Aktueller Dezember-Tag für visuelle Hervorhebung
+      function getCurrentDecemberDay() {
+        const now = new Date();
+        return now.getMonth() === 11 ? Math.min(now.getDate(), 24) : null;
+      }
+
+      // =========================================================================
+      // 2. SPEICHER-HANDLING (localStorage, kompatibel mit v1 & v2)
+      // =========================================================================
+      function loadState() {
+        state.days = {};
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            const source = (parsed && parsed.days && typeof parsed.days === 'object')
+              ? parsed.days
+              : (parsed && parsed.progress && typeof parsed.progress === 'object')
+                ? parsed.progress
+                : parsed;
+
+            if (source && typeof source === 'object') {
+              for (let d = 1; d <= 24; d++) {
+                if (source[d] !== undefined) {
+                  state.days[d] = sanitizeInt(source[d]);
+                }
+              }
+            }
+          }
+        } catch (e) {
+          state.days = {};
+        }
+
+        try {
+          const rawSet = localStorage.getItem(SETTINGS_KEY);
+          if (rawSet) {
+            const parsedSet = JSON.parse(rawSet);
+            if (parsedSet && typeof parsedSet.snow === 'boolean') {
+              state.snow = parsedSet.snow;
+            }
+          }
+        } catch (e) {
+          state.snow = true;
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ days: state.days }));
+        } catch (e) {
+          console.error('Speichern fehlgeschlagen:', e);
+        }
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify({ snow: state.snow }));
+        } catch (e) {
+          console.error('Einstellungen speichern fehlgeschlagen:', e);
+        }
+      }
+
+      function getCount(day) {
+        return sanitizeInt(state.days[day]);
+      }
+
+      function setCount(day, val) {
+        const prevDayCount = getCount(day);
+        const prevTotal = computeStats().totalPushups;
+
+        const clean = sanitizeInt(val);
+        state.days[day] = clean;
+        saveState();
+
+        const newTotal = computeStats().totalPushups;
+        renderAll();
+
+        // Konfetti-Feedback bei neu erreichtem Tagesziel oder 500er-Meilenstein
+        if (prevTotal < TOTAL_GOAL && newTotal >= TOTAL_GOAL) {
+          launchConfetti(85);
+          showToast('🏆 500 Push-Ups geknackt! Stark!');
+        } else if (prevDayCount < targetForDay(day) && clean >= targetForDay(day)) {
+          launchConfetti(42);
+        }
+      }
+
+      // =========================================================================
+      // 3. KORRIGIERTE STREAK- & STATISTIK-LOGIK
+      // =========================================================================
+      function isDayCompleted(d) {
+        return (Number(state.days[d]) || 0) >= targetForDay(d);
+      }
+
+      function calculateStreak() {
+        // 1. Höchsten abgeschlossenen Tag finden (24 rückwärts bis 1)
+        let lastCompleted = 0;
+        for (let d = 24; d >= 1; d--) {
+          if (isDayCompleted(d)) {
+            lastCompleted = d;
+            break;
+          }
+        }
+        if (lastCompleted === 0) return 0;
+
+        // 2. Aktuelles Datum prüfen
+        const now = new Date();
+        const isDecember = now.getMonth() === 11;
+        const todayDay = isDecember ? Math.min(now.getDate(), 24) : null;
+
+        // 3. Wenn im Dezember mindestens gestern UND heute ausgelassen wurden -> Streak 0
+        if (isDecember && lastCompleted < todayDay - 1) {
+          return 0;
+        }
+
+        // 4. Ab lastCompleted lückenlos rückwärts zählen
+        let streak = 0;
+        let d = lastCompleted;
+        while (d >= 1 && isDayCompleted(d)) {
+          streak++;
+          d--;
+        }
+        return streak;
+      }
+
+      function computeStats() {
+        let totalPushups = 0;
+        let totalBonus = 0;
+        let completedDays = 0;
+
+        for (let d = 1; d <= 24; d++) {
+          const count = getCount(d);
+          const target = targetForDay(d);
+          totalPushups += count;
+          if (count >= target) {
+            completedDays++;
+            if (count > target) {
+              totalBonus += (count - target);
+            }
+          }
+        }
+
+        const streak = calculateStreak();
+        const rawPercent = Math.round((totalPushups / TOTAL_GOAL) * 100);
+        const barPercent = Math.min(100, (totalPushups / TOTAL_GOAL) * 100);
+
+        return {
+          totalPushups: totalPushups,
+          totalBonus: totalBonus,
+          completedDays: completedDays,
+          streak: streak,
+          rawPercent: rawPercent,
+          barPercent: barPercent
+        };
+      }
+
+      // =========================================================================
+      // 4. UI RENDERN (DASHBOARD, GRID, MODAL)
+      // =========================================================================
+      function renderDashboard() {
+        const stats = computeStats();
+
+        document.getElementById('stat-total').textContent = stats.totalPushups;
+        document.getElementById('stat-days').textContent = stats.completedDays;
+
+        // Streak-Formatierung: "1 Tag" bei 1, ansonsten "${streak} Tage"
+        const streakLabel = stats.streak === 1 ? '1 Tag' : stats.streak + ' Tage';
+        document.getElementById('stat-streak-display').textContent = streakLabel;
+
+        const pctEl = document.getElementById('stat-percent');
+        pctEl.textContent = stats.rawPercent + '%';
+        pctEl.classList.toggle('is-bonus', stats.rawPercent > 100);
+
+        const bonusEl = document.getElementById('stat-bonus-badge');
+        if (stats.totalBonus > 0) {
+          bonusEl.textContent = '⭐ +' + stats.totalBonus + ' Bonus';
+          bonusEl.classList.remove('hidden');
+        } else {
+          bonusEl.classList.add('hidden');
+        }
+
+        const barEl = document.getElementById('dash-progress-bar');
+        barEl.style.width = stats.barPercent + '%';
+        barEl.classList.toggle('is-complete', stats.totalPushups >= TOTAL_GOAL);
+
+        const labelEl = document.getElementById('overview-label');
+        labelEl.textContent = stats.totalPushups >= TOTAL_GOAL
+          ? '🏆 Meilenstein 500 erreicht!'
+          : '💪 Gesamtfortschritt';
+      }
+
+      function renderGrid() {
+        const grid = document.getElementById('calendar-grid');
+        const currentDecDay = getCurrentDecemberDay();
+        let html = '';
+
+        DAYS_CONFIG.forEach(function (cfg) {
+          const count = getCount(cfg.day);
+          const isBonus = count > cfg.target;
+          const isDone = count >= cfg.target;
+          const isPartial = count > 0 && count < cfg.target;
+          const isToday = cfg.day === currentDecDay;
+          const bonusAmt = isBonus ? (count - cfg.target) : 0;
+          const partialPct = isPartial ? Math.min(100, Math.round((count / cfg.target) * 100)) : 0;
+
+          let classes = 'day-tile';
+          if (isBonus) classes += ' is-bonus';
+          else if (isDone) classes += ' is-done';
+          else if (isPartial) classes += ' is-partial';
+          if (isToday) classes += ' is-today';
+
+          let badgeHtml = '';
+          if (isBonus) {
+            badgeHtml = '<span class="tile-badge bonus tabular">+' + bonusAmt + ' ⭐</span>';
+          } else if (isDone) {
+            badgeHtml = '<span class="tile-badge done" aria-label="Erledigt">✓</span>';
+          } else if (isToday) {
+            badgeHtml = '<span class="tile-badge today">HEUTE</span>';
+          }
+
+          const iconHtml = cfg.icon ? '<span class="tile-special-icon">' + cfg.icon + '</span>' : '';
+
+          let countHtml = cfg.target + ' Stk.';
+          if (isPartial || isDone) {
+            countHtml = '<strong>' + count + '</strong> / ' + cfg.target;
+          }
+
+          const specialLabel = cfg.special
+            ? '<div class="tile-special-label">' + cfg.special + '</div>'
+            : '';
+
+          const miniBar = isPartial
+            ? '<div class="mini-bar"><div class="mini-bar-fill" style="width:' + partialPct + '%"></div></div>'
+            : '';
+
+          html +=
+            '<button type="button" class="' + classes + '" data-day="' + cfg.day + '" aria-label="Tag ' + cfg.day + ', ' + count + ' von ' + cfg.target + ' Push-Ups">' +
+              '<div class="tile-top">' +
+                '<span class="tile-day tabular">' + cfg.day + iconHtml + '</span>' +
+                badgeHtml +
+              '</div>' +
+              '<div class="tile-bottom">' +
+                '<div class="tile-count tabular">' + countHtml + '</div>' +
+                specialLabel +
+                miniBar +
+              '</div>' +
+            '</button>';
+        });
+
+        grid.innerHTML = html;
+      }
+
+      function renderDayModal() {
+        if (activeDay === null) return;
+        const cfg = DAYS_CONFIG[activeDay - 1];
+        const count = getCount(activeDay);
+        const remaining = Math.max(0, cfg.target - count);
+        const bonus = Math.max(0, count - cfg.target);
+        const pct = Math.min(100, (count / cfg.target) * 100);
+
+        const iconPrefix = cfg.icon ? cfg.icon + ' ' : '';
+        const specialSuffix = cfg.special ? ' · ' + cfg.special : '';
+        document.getElementById('modal-day-title').textContent = iconPrefix + 'Tag ' + cfg.day + ' · Dezember' + specialSuffix;
+        document.getElementById('modal-day-sub').textContent = 'Ziel: ' + cfg.target + ' Push-Ups';
+
+        document.getElementById('modal-count').textContent = count;
+        document.getElementById('modal-target').textContent = '/ ' + cfg.target;
+
+        const statusEl = document.getElementById('modal-status-text');
+        const barEl = document.getElementById('modal-progress-bar');
+        barEl.style.width = pct + '%';
+
+        if (bonus > 0) {
+          statusEl.textContent = 'Stark! +' + bonus + ' Bonus-Push-Ups ⭐';
+          statusEl.className = 'counter-status is-bonus';
+          barEl.style.background = 'linear-gradient(90deg, #10b981, #f59e0b)';
+        } else if (remaining === 0) {
+          statusEl.textContent = 'Tagesziel geschafft! 💪';
+          statusEl.className = 'counter-status is-done';
+          barEl.style.background = '#10b981';
+        } else {
+          statusEl.textContent = 'Noch ' + remaining + ' bis zum Ziel';
+          statusEl.className = 'counter-status';
+          barEl.style.background = '#38bdf8';
+        }
+
+        const directInput = document.getElementById('modal-direct-input');
+        if (document.activeElement !== directInput) {
+          directInput.value = count;
+        }
+
+        const fillBtn = document.getElementById('btn-fill-target');
+        if (count < cfg.target) {
+          fillBtn.textContent = 'Tagesziel voll (' + cfg.target + ')';
+          fillBtn.classList.remove('is-bonus-action');
+        } else {
+          fillBtn.textContent = '+10 Bonus hinzufügen ⭐';
+          fillBtn.classList.add('is-bonus-action');
+        }
+      }
+
+      function renderAll() {
+        renderDashboard();
+        renderGrid();
+        renderDayModal();
+      }
+
+      // =========================================================================
+      // 5. MODALS & TOAST
+      // =========================================================================
+      function openDayModal(day) {
+        activeDay = day;
+        renderDayModal();
+        document.getElementById('modal-direct-input').value = getCount(day);
+        document.getElementById('day-modal').classList.add('is-open');
+      }
+
+      function closeDayModal() {
+        document.getElementById('day-modal').classList.remove('is-open');
+        activeDay = null;
+      }
+
+      function openSettingsModal() {
+        document.getElementById('confirm-reset-box').classList.remove('is-visible');
+        document.getElementById('btn-request-reset-all').style.display = 'block';
+        document.getElementById('toggle-snow').checked = state.snow;
+        document.getElementById('settings-modal').classList.add('is-open');
+      }
+
+      function closeSettingsModal() {
+        document.getElementById('settings-modal').classList.remove('is-open');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('is-visible');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('is-visible');
+        }, 2500);
+      }
+
+      // =========================================================================
+      // 6. SCHNEEFALL & LEICHTGEWICHTIGES KONFETTI
+      // =========================================================================
+      function initSnow() {
+        const layer = document.getElementById('snow-layer');
+        const count = 24;
+        let html = '';
+        for (let i = 0; i < count; i++) {
+          const left = (Math.random() * 100).toFixed(2);
+          const size = (2 + Math.random() * 3.5).toFixed(1);
+          const duration = (11 + Math.random() * 14).toFixed(1);
+          const delay = (-Math.random() * 20).toFixed(1);
+          const opacity = (0.2 + Math.random() * 0.45).toFixed(2);
+          html += '<span class="snowflake" style="left:' + left + '%;width:' + size + 'px;height:' + size + 'px;opacity:' + opacity + ';animation-duration:' + duration + 's;animation-delay:' + delay + 's;"></span>';
+        }
+        layer.innerHTML = html;
+        applySnowSetting();
+      }
+
+      function applySnowSetting() {
+        document.body.classList.toggle('snow-off', !state.snow);
+      }
+
+      // Leichtgewichtiges Canvas-Konfetti
+      let confettiParticles = [];
+      let confettiFrame = null;
+
+      function launchConfetti(amount) {
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const colors = ['#10b981', '#f59e0b', '#34d399', '#ef4444', '#ffffff'];
+        for (let i = 0; i < amount; i++) {
+          confettiParticles.push({
+            x: canvas.width * (0.25 + Math.random() * 0.5),
+            y: canvas.height * 0.35,
+            vx: (Math.random() - 0.5) * 8,
+            vy: -4 - Math.random() * 6,
+            size: 4 + Math.random() * 4,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            alpha: 1,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.2
+          });
+        }
+
+        if (!confettiFrame) {
+          animateConfetti();
+        }
+      }
+
+      function animateConfetti() {
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        confettiParticles.forEach(function (p) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.22;
+          p.rot += p.vrot;
+          p.alpha -= 0.015;
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        });
+
+        confettiParticles = confettiParticles.filter(function (p) {
+          return p.alpha > 0 && p.y < canvas.height + 20;
+        });
+
+        if (confettiParticles.length > 0) {
+          confettiFrame = requestAnimationFrame(animateConfetti);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          confettiFrame = null;
+        }
+      }
+
+      // =========================================================================
+      // 7. BACKUP EXPORT / IMPORT (JSON)
+      // =========================================================================
+      function exportBackup() {
+        try {
+          const payload = JSON.stringify({
+            app: 'Push-Up Adventskalender',
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            days: state.days
+          }, null, 2);
+
+          const blob = new Blob([payload], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'pushup-adventskalender-' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('💾 Backup heruntergeladen');
+        } catch (err) {
+          showToast('Download fehlgeschlagen');
+        }
+      }
+
+      function importBackupText(rawText) {
+        try {
+          const parsed = JSON.parse(rawText);
+          const source = (parsed && parsed.days && typeof parsed.days === 'object')
+            ? parsed.days
+            : (parsed && parsed.progress && typeof parsed.progress === 'object')
+              ? parsed.progress
+              : parsed;
+
+          if (!source || typeof source !== 'object') throw new Error('Invalid');
+
+          const cleaned = {};
+          for (let d = 1; d <= 24; d++) {
+            if (source[d] !== undefined) {
+              cleaned[d] = sanitizeInt(source[d]);
+            }
+          }
+          state.days = cleaned;
+          saveState();
+          renderAll();
+          showToast('✅ Backup erfolgreich geladen');
+          return true;
+        } catch (err) {
+          showToast('Ungültige Backup-Datei');
+          return false;
+        }
+      }
+
+      // =========================================================================
+      // 8. INITIALISIERUNG & EVENT-LISTENER
+      // =========================================================================
+      document.addEventListener('DOMContentLoaded', function () {
+        loadState();
+        initSnow();
+        renderAll();
+
+        // Klick auf Türchen per Event-Delegation
+        document.getElementById('calendar-grid').addEventListener('click', function (e) {
+          const tile = e.target.closest('.day-tile');
+          if (!tile) return;
+          const day = parseInt(tile.getAttribute('data-day'), 10);
+          if (!isNaN(day) && day >= 1 && day <= 24) {
+            openDayModal(day);
+          }
+        });
+
+        // Tracking-Modal schließen
+        document.getElementById('btn-close-day-modal').addEventListener('click', closeDayModal);
+        document.getElementById('btn-done-day-modal').addEventListener('click', closeDayModal);
+        document.getElementById('day-modal').addEventListener('click', function (e) {
+          if (e.target === this) closeDayModal();
+        });
+
+        // Schnell-Buttons (-5, -1, +1, +5, +10)
+        document.querySelectorAll('.q-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (activeDay === null) return;
+            const delta = parseInt(btn.getAttribute('data-delta'), 10);
+            setCount(activeDay, Math.max(0, getCount(activeDay) + delta));
+          });
+        });
+
+        // Direkte Zahleneingabe (Live-Sync)
+        document.getElementById('modal-direct-input').addEventListener('input', function (e) {
+          if (activeDay === null) return;
+          const raw = e.target.value;
+          if (raw === '') {
+            setCount(activeDay, 0);
+            return;
+          }
+          setCount(activeDay, sanitizeInt(raw));
+        });
+
+        // Tagesziel voll / +10 Bonus
+        document.getElementById('btn-fill-target').addEventListener('click', function () {
+          if (activeDay === null) return;
+          const target = targetForDay(activeDay);
+          const cur = getCount(activeDay);
+          if (cur < target) {
+            setCount(activeDay, target);
+            showToast('💪 Tag ' + activeDay + ' geschafft!');
+          } else {
+            setCount(activeDay, cur + 10);
+            showToast('⭐ +10 Bonus hinzugefügt');
+          }
+        });
+
+        // Tag auf 0 setzen
+        document.getElementById('btn-reset-day').addEventListener('click', function () {
+          if (activeDay === null) return;
+          setCount(activeDay, 0);
+          showToast('Tag ' + activeDay + ' auf 0 gesetzt');
+        });
+
+        // Einstellungen-Modal
+        document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
+        document.getElementById('btn-close-settings').addEventListener('click', closeSettingsModal);
+        document.getElementById('settings-modal').addEventListener('click', function (e) {
+          if (e.target === this) closeSettingsModal();
+        });
+
+        // Schneefall-Toggle
+        document.getElementById('toggle-snow').addEventListener('change', function (e) {
+          state.snow = e.target.checked;
+          saveSettings();
+          applySnowSetting();
+        });
+
+        // Export & Import
+        document.getElementById('btn-export-file').addEventListener('click', exportBackup);
+        document.getElementById('input-import-file').addEventListener('change', function (e) {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            if (importBackupText(ev.target.result)) {
+              closeSettingsModal();
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        // Alle Daten zurücksetzen (Inline-Bestätigung)
+        document.getElementById('btn-request-reset-all').addEventListener('click', function () {
+          this.style.display = 'none';
+          document.getElementById('confirm-reset-box').classList.add('is-visible');
+        });
+
+        document.getElementById('btn-cancel-reset-all').addEventListener('click', function () {
+          document.getElementById('confirm-reset-box').classList.remove('is-visible');
+          document.getElementById('btn-request-reset-all').style.display = 'block';
+        });
+
+        document.getElementById('btn-confirm-reset-all').addEventListener('click', function () {
+          state.days = {};
+          saveState();
+          renderAll();
+          closeSettingsModal();
+          showToast('Alle Daten zurückgesetzt');
+        });
+
+        // ESC schließt Modals
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            closeDayModal();
+            closeSettingsModal();
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
